@@ -202,7 +202,7 @@ function crit(){hz.length=0;
  if(cur==1){for(const x of[30,95,170,240,310])hang(x,x%2?'#6fe':'#c9f');gems(140,'#6ff');gems(290,'#f6f');[[40,'#0fd'],[100,'#f6f'],[228,'#6df'],[338,'#fd5']].forEach(([x,c],i)=>tube(x,fl,c,20+i*3,i*1.3));crab(75+Math.sin(T*.25)*55,fl-1,'#f6a',.9,d(T*.25),T);crab(255+Math.sin(T*.18+2)*40,fl-1,'#6fd',.7,d(T*.18+2),T);star(200,fl-5,'#fa4',9);star(315,fl-4,'#f6f',7);urchin(115,fl-6,'#c6f',7)}
  else if(cur==3){gems(70,'#8ff');gems(300,'#bdf');star(150,fl-5,'#fff',9);urchin(235,fl-6,'#8ef',7);crab(180+Math.sin(T*.2)*60,fl-1,'#aef',.9,d(T*.2),T)}
  else{kelp(16,fl,'#4f9',80,0);kelp(30,fl,'#2fd',60,2);kelp(348,fl,'#4f9',90,4);moray(172,fl,'#9f6');hermit(120+Math.sin(T*.2)*40,fl-1,'#f96',d(T*.2),T);crab(230+Math.sin(T*.3+1)*50,fl-1,'#f64',.9,d(T*.3+1),T);star(205,fl-5,'#fc4',9);urchin(285,fl-6,'#f5a',7);ctx.save();ctx.shadowBlur=6;ctx.fillStyle=ctx.shadowColor='#ffe';ctx.globalAlpha=.5+.5*Math.sin(T*4);ctx.fillRect(320,fl-22,2,2);ctx.restore()}}
-const BS=[['shark','#f33',2.3,'CÁ MẬP KHỔNG LỒ'],['whale','#c4f',1.9,'CÁ VOI MA'],['octo','#f55',3.2,'BẠCH TUỘC KHỔNG LỒ'],['bear','#8ff',2.6,'GẤU BẮC CỰC KHỔNG LỒ'],['eel','#4f8',2.6,'LƯƠN ĐIỆN KHỔNG LỒ'],['shark','#f93',2.3,'CÁ MẬP DUNG NHAM'],['angler','#6af',3.4,'QUỶ LỒNG ĐÈN'],['whale','#fd5',1.9,'CÁ VOI VÀNG']];let boss=null,nextBoss=25,bossAt=(()=>{try{const v=+localStorage.getItem('bcn_boss');if(v)return v}catch(_){}return Date.now()+3e5})();
+const BS=[['shark','#f33',2.3,'CÁ MẬP KHỔNG LỒ'],['whale','#c4f',1.9,'CÁ VOI MA'],['octo','#f55',3.2,'BẠCH TUỘC KHỔNG LỒ'],['bear','#8ff',2.6,'GẤU BẮC CỰC KHỔNG LỒ'],['eel','#4f8',2.6,'LƯƠN ĐIỆN KHỔNG LỒ'],['shark','#f93',2.3,'CÁ MẬP DUNG NHAM'],['angler','#6af',3.4,'QUỶ LỒNG ĐÈN'],['whale','#fd5',1.9,'CÁ VOI VÀNG']];let boss=null,nextBoss=25,bossAt=(()=>{try{const v=+localStorage.getItem('bcn_boss');if(v)return v}catch(_){}const t=Date.now()+36e5;try{localStorage.setItem('bcn_boss',t)}catch(_){}return t})();
 const bossR=()=>[50,60,50,55,45,50,55,60][boss.i]*ZS;
 function startBoss(){const q=BS[cur],d=Math.random()<.5?1:-1;boss={on:1,k:q[0],c:q[1],s:q[2],nm:q[3],i:cur,x:d>0?-110:W+110,y:(surf+fl)/2,vx:d*1.1,ph:0,hp:20,max:20,t0:T,nl:T+6,fl:0,rot:0,al:-1,exp:T+62};bossAt=Date.now()+36e5;try{localStorage.setItem('bcn_boss',bossAt)}catch(_){}toast='⚠ BOSS xuất hiện! Có 1 phút để hạ';toastT=2;shk=.8}
 function fishBack(){ents.forEach(e=>{if(e.x<20)e.vx=Math.abs(e.vx)||.5;if(e.x>W-20)e.vx=-(Math.abs(e.vx)||.5);e.pan=T+1.5})}
@@ -893,5 +893,13 @@ frame();
 </script><script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
+// Mở khóa âm thanh trên iPhone: phát cả khi gạt công tắc im lặng, và mở lại sau khi quay lại app
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+(function(){let el=null;const wav='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const unlock=()=>{try{if(typeof ac=='function')ac()}catch(_){}
+try{if(typeof AC!=='undefined'&&AC){if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}}catch(_){}
+try{if(!el){el=document.createElement('audio');el.src=wav;el.loop=true;el.setAttribute('playsinline','');el.volume=.01}el.play().catch(()=>{})}catch(_){}};
+['touchend','click','pointerup','keydown'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlock()})})();
 </script>
 </body></html>
